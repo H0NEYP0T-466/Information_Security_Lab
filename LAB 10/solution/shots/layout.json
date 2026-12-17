@@ -1,0 +1,23 @@
+{
+  "shot_task1.png": {
+    "bar_h": 40,
+    "pad": 26,
+    "lh": 31,
+    "width": 1002,
+    "height": 1983
+  },
+  "shot_task2.png": {
+    "bar_h": 40,
+    "pad": 26,
+    "lh": 31,
+    "width": 1068,
+    "height": 1921
+  },
+  "shot_task3.png": {
+    "bar_h": 40,
+    "pad": 26,
+    "lh": 31,
+    "width": 976,
+    "height": 2138
+  }
+}

@@ -1,0 +1,99 @@
+==============================================================================
+  INFORMATION SECURITY LAB — LAB 12: ELLIPTIC CRYPTOGRAPHY
+  Point arithmetic and the Elliptic Curve Digital Signature Algorithm
+  Author: Fall-23-BSCS-466  |  Muhammad Fezan
+==============================================================================
+
+==============================================================================
+  TRACK A — the curve (built from scratch over a prime field)
+==============================================================================
+  curve      : y^2 = x^3 -1x +1  (mod 751)
+  discriminant: 4a^3 + 27b^2 = 23 != 0 (mod 751)  -> nonsingular
+  generator  : G = (4, 184)
+  order      : n = 364   (the smallest n with n*G = O)
+  cofactor   : |E(F_p)| / n  is an integer by construction
+
+==============================================================================
+  Q1 — Point addition P + Q
+==============================================================================
+  P = 88 * G = (377, 295)
+  Q = 271 * G = (288, 112)
+  P + Q   = (162, 704)
+  check    : Q + P = (162, 704)  (commutativity: OK)
+  check    : (P + Q) + (-Q) = (377, 295)  = P  (inverse law: OK)
+
+==============================================================================
+  Q2 — Point doubling 2P
+==============================================================================
+  P       = (377, 295)
+  2P      = (657, 466)
+  P + P   = (657, 466)   (doubling matches addition: OK)
+
+==============================================================================
+  Q3 — Scalar multiplication kP (double-and-add)
+==============================================================================
+  k       = 33
+  k * G   = (711, 410)
+  check    : k*G by repeated addition = (711, 410)  OK
+  check    : 3*(7*G) = (547, 691)  and (3*7)*G = (547, 691)  OK
+
+==============================================================================
+  Q4 + Q5 — ECDSA signing and verification (from scratch)
+==============================================================================
+  private key d   = 270
+  public key Q    = d*G = (531, 354)
+  message         = Elliptic curve lab signed by Muhammad Fezan
+  hash e = H(m) mod n = 263
+  nonce k           = 149
+  R = k*G           = (493, 629)
+  signature r       = 129
+  signature s       = 1
+  verification      : PASSED — signature is valid
+  same sig, altered message : REJECTED — correct
+  same sig, different public key : REJECTED — correct
+  same message, s altered by 1 : REJECTED — correct
+
+==============================================================================
+  Q6 — Consolidated test results
+==============================================================================
+  [PASS]  Q1  P + Q computed
+  [PASS]  Q1  addition commutative
+  [PASS]  Q1  inverse law holds
+  [PASS]  Q2  2P == P + P
+  [PASS]  Q2  doubling stays on curve
+  [PASS]  Q3  double-and-add matches repeated add
+  [PASS]  Q3  scalar multiplication associative
+  [PASS]  Q4  signature produced over the named message
+  [PASS]  Q5  valid signature verifies
+  [PASS]  Q5  altered message rejected
+  [PASS]  Q5  wrong public key rejected
+  [PASS]  Q5  tampered signature rejected
+
+  12 of 12 tests passed
+
+==============================================================================
+  TRACK B — ECDSA with the cryptography library (secp256k1)
+==============================================================================
+  curve       : secp256k1 (the curve used by Bitcoin and most real systems)
+  message     : Elliptic curve lab signed by Muhammad Fezan
+  signature   : DER, 70 bytes
+  r           = 10424216177369559448566457842865105308101225865873560541928432552743988605885
+  s           = 55946458099409652913047730718320314809767248405643998167288493699882526123260
+  verification: PASSED
+  altered message: REJECTED — correct
+  wrote       : track_b_priv.pem, track_b_pub.pem, track_b_signature.der
+
+==============================================================================
+  Conclusion
+==============================================================================
+  Track A proved the arithmetic by hand: point addition, doubling and
+  double-and-add scalar multiplication all behave as the theory states,
+  and a hand-written ECDSA signs a message carrying the author's name and
+  rejects a tampered message, a wrong public key and an altered signature.
+  Track B reproduced the same round trip on secp256k1 through the
+  cryptography library, so the result is not confined to a toy curve.
+  All 12 tests passed; the library round trip verified.
+
+==============================================================================
+  Lab 12 complete.
+==============================================================================

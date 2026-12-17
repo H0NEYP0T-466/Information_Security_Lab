@@ -1,0 +1,106 @@
+==============================================================================
+  INFORMATION SECURITY LAB — LAB 13: DIGITAL SIGNATURES
+  Digital Certificates: generation, validation and revocation
+  Author: Fall-23-BSCS-466  |  Muhammad Fezan
+==============================================================================
+
+==============================================================================
+  STEP 1 — Build the trust anchor (a self-signed Root CA)
+==============================================================================
+  CA subject   : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  CA issuer    : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  CA self-signed: True
+  CA serial    : 229855252763292286155505505947264948533574970681
+  CA validity  : VALID           (2026-12-07T15:00+00:00 .. 2036-12-04T15:00+00:00)
+  CA signature : VERIFIED  (signs itself)
+  CA public key: 2048-bit RSA
+  wrote        : ca_root_priv.pem, ca_root_cert.pem
+
+==============================================================================
+  STEP 2 — Task requirement: RSA key pair + self-signed X.509 certificate
+==============================================================================
+  The task asks for one certificate that signs itself — issuer and
+  subject are the same person, and the Common Name is the author's.
+  subject      : CN=Muhammad Fezan,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  issuer       : CN=Muhammad Fezan,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  CN           : Muhammad Fezan
+  serial       : 488953103687283643912960318305205089525736612021
+  validity     : VALID           (2026-12-07T15:00+00:00 .. 2027-12-07T15:00+00:00)
+  signature    : VERIFIED  (public key matches the signature)
+  wrote        : self_signed_cert.pem, self_signed_priv.pem
+
+==============================================================================
+  STEP 3 — Issue three certificates: valid, expired, and revoked
+==============================================================================
+  issued valid    serial=16546329013780356122370306389705864162524547232 -> cert_valid.pem
+  issued expired  serial=107686288136204036631938032508538651406073816950 -> cert_expired.pem
+  issued revoked  serial=502291922030849320702014525350932220023730763646 -> cert_revoked.pem
+
+==============================================================================
+  STEP 4 — Build a Certificate Revocation List (CRL)
+==============================================================================
+  CRL issuer            : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  CRL last_update       : 2026-12-07T15:00+00:00
+  CRL next_update       : 2027-01-06T15:00+00:00
+  revoked entries       : 1
+      serial 502291922030849320702014525350932220023730763646 — revoked 2026-12-07T15:00+00:00 (reason: key_compromise)
+  CRL built-in sig check: VALID
+  CRL manual sig check: VERIFIED
+  wrote                 : ca_root_crl.pem
+
+==============================================================================
+  STEP 5 — Audit every certificate four ways at once
+==============================================================================
+
+  certificate                signature   validity        CA chain    CRL         OVERALL
+  -------------------------- ----------- --------------- ----------- ----------- ------------
+  Root CA (self-signed)      PASS        in window       PASS        clean       TRUSTED
+  Self-signed (task req.)    PASS        in window       PASS        clean       TRUSTED
+  Valid user cert            PASS        in window       PASS        clean       TRUSTED
+  Expired user cert          PASS        out of window   PASS        clean       EXPIRED
+  Revoked user cert          PASS        in window       PASS        revoked     REVOKED
+
+  Note: the Root CA and the self-signed certificate have no issuer
+  outside themselves, so 'CA chain' is self-verification only.
+
+==============================================================================
+  STEP 6 — Tampering: what happens when a certificate is altered
+==============================================================================
+  tampered certificate still parses (serial 16546329013780356122370306389705864162524547232)
+  signature on tampered cert: REJECTED
+  result: the altered certificate was correctly rejected as untrusted.
+
+==============================================================================
+  STEP 7 — Load the saved files back from disk (persistence check)
+==============================================================================
+  self_signed_cert.pem  -> CN=Muhammad Fezan | signature OK
+  ca_root_cert.pem      -> CN=Muhammad Fezan Root CA | signature OK
+  ca_root_crl.pem       -> 1 revoked entry(ies), signature OK
+
+==============================================================================
+  STEP 8 — Result summary
+==============================================================================
+  certificates audited          : 5
+  trusted                       : 3
+    Root CA (self-signed)      -> TRUSTED
+    Self-signed (task req.)    -> TRUSTED
+    Valid user cert            -> TRUSTED
+    Expired user cert          -> EXPIRED
+    Revoked user cert          -> REVOKED
+
+  files written to ./artifacts/:
+    ca_root_cert.pem
+    ca_root_crl.pem
+    ca_root_priv.pem
+    cert_expired.pem
+    cert_revoked.pem
+    cert_valid.pem
+    priv_expired.pem
+    priv_revoked.pem
+    priv_valid.pem
+    self_signed_cert.pem
+    self_signed_priv.pem
+
+==============================================================================
+  Lab 13 complete.
+==============================================================================

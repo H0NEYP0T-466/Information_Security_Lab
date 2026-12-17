@@ -1,0 +1,63 @@
+================================================================
+CHINESE REMAINDER THEOREM — Naive (brute force) approach
+================================================================
+
+Given:
+  x ≡ 2 (mod 3)
+  x ≡ 3 (mod 5)
+  x ≡ 2 (mod 7)
+
+Algorithm:
+  x = 1
+  while not all(x % nums[j] == rems[j] for every j):
+      x += 1
+  return x
+
+--- Iteration trace (first hits and the solution) ---
+  x =     1   1%3==2 1%5==3 1%7==2
+  x =     2   2%3==2✓ 2%5==3 2%7==2✓
+  x =     3   3%3==2 3%5==3✓ 3%7==2
+  x =     4   4%3==2 4%5==3 4%7==2
+  x =     5   5%3==2✓ 5%5==3 5%7==2
+  x =     6   6%3==2 6%5==3 6%7==2
+  x =     7   7%3==2 7%5==3 7%7==2
+  x =     8   8%3==2✓ 8%5==3✓ 8%7==2
+  x =     9   9%3==2 9%5==3 9%7==2✓
+  x =    10   10%3==2 10%5==3 10%7==2
+  x =    11   11%3==2✓ 11%5==3 11%7==2
+  x =    12   12%3==2 12%5==3 12%7==2
+  x =    13   13%3==2 13%5==3✓ 13%7==2
+  x =    14   14%3==2✓ 14%5==3 14%7==2
+  x =    15   15%3==2 15%5==3 15%7==2
+  x =    16   16%3==2 16%5==3 16%7==2✓
+  x =    17   17%3==2✓ 17%5==3 17%7==2
+  x =    18   18%3==2 18%5==3✓ 18%7==2
+  x =    19   19%3==2 19%5==3 19%7==2
+  x =    20   20%3==2✓ 20%5==3 20%7==2
+  x =    21   21%3==2 21%5==3 21%7==2
+  x =    22   22%3==2 22%5==3 22%7==2
+  x =    23   23%3==2✓ 23%5==3✓ 23%7==2✓  <<< SOLUTION
+
+================================================================
+ANSWER: The smallest positive integer x satisfying all
+        congruences is  x = 23
+================================================================
+
+Verification:
+  23 mod 3 = 2   (required 2)  OK
+  23 mod 5 = 3   (required 3)  OK
+  23 mod 7 = 2   (required 2)  OK
+
+  Smaller positive integers that also satisfy all: []
+  -> Confirms 23 is indeed the SMALLEST solution.
+
+================================================================
+STRESS TEST — larger coprime moduli (naive approach slows here)
+================================================================
+  moduli = [11, 13, 17, 19, 23]
+  rems   = [7, 4, 10, 5, 16]
+  x = 634586
+  product of moduli = 1062347
+  naive steps taken ≈ 634586  (brute force scans one by one)
+  -> The naive method is only feasible for small moduli.
+     Real CRT uses O(n) modular arithmetic (extended Euclid).

@@ -1,0 +1,57 @@
+======================================================================
+TASK 2: KEY-REUSE ATTACK ON ELGAMAL
+======================================================================
+
+[Bob] public key h = g^x mod p : 1365380694608693411
+[Bob] private key x            : hidden from the attacker
+
+[Alice] m1 = ATTACK AT DAWN  (known to the enemy)
+[Alice] m2 = RETREAT 0600HR  (secret, must be recovered)
+        (both messages are the same length, so the attacker
+         can pair character i of one with character i of the other)
+
+[Alice] Encrypting both messages with k = 123456789
+        (the hardcoded session key - this is the vulnerability)
+
+  Pos   c1 (both)      c2 of m1                 c2 of m2                
+  0     3148641615503020300 4263555581571295562      5837509542212405353     
+  1     3148641615503020300 7192349716207834421      6973235929562153698     
+  2     3148641615503020300 7192349716207834421      7192349716207834421     
+  3     3148641615503020300 4263555581571295562      5837509542212405353     
+  4     3148641615503020300 5618395755566724630      6973235929562153698     
+  5     3148641615503020300 1095568933228403615      4263555581571295562     
+  6     3148641615503020300 1793067747286790514      7192349716207834421     
+  7     3148641615503020300 4263555581571295562      1793067747286790514     
+  8     3148641615503020300 7192349716207834421      2689601620930185771     
+  9     3148641615503020300 1793067747286790514      6754122142916472975     
+  10    3148641615503020300 6295815842564439164      2689601620930185771     
+  11    3148641615503020300 4263555581571295562      2689601620930185771     
+  12    3148641615503020300 9224609977200978023      9005496190555297300     
+  13    3148641615503020300 3127829194221547217      5837509542212405353     
+
+----------------------------------------------------------------------
+[Eve] Same c1 in both ciphertexts -> k was reused.
+[Eve] Applying  m2 = c2b * m1 * (c2a)^-1 mod p
+----------------------------------------------------------------------
+  position  0: m1 = 65  -> recovered m2 = 82  ('R')
+  position  1: m1 = 84  -> recovered m2 = 69  ('E')
+  position  2: m1 = 84  -> recovered m2 = 84  ('T')
+  position  3: m1 = 65  -> recovered m2 = 82  ('R')
+  position  4: m1 = 67  -> recovered m2 = 69  ('E')
+  position  5: m1 = 75  -> recovered m2 = 65  ('A')
+  position  6: m1 = 32  -> recovered m2 = 84  ('T')
+  position  7: m1 = 65  -> recovered m2 = 32  (' ')
+  position  8: m1 = 84  -> recovered m2 = 48  ('0')
+  position  9: m1 = 32  -> recovered m2 = 54  ('6')
+  position 10: m1 = 68  -> recovered m2 = 48  ('0')
+  position 11: m1 = 65  -> recovered m2 = 48  ('0')
+  position 12: m1 = 87  -> recovered m2 = 72  ('H')
+  position 13: m1 = 78  -> recovered m2 = 82  ('R')
+
+[Eve] Recovered message : RETREAT 0600HR
+[Eve] Correct           : True
+[Eve] Private key x used: no - the attack needs only h, p, g, m1
+
+[Fix] Generate a fresh random k for every single encryption.
+      One reused k in a two-message system destroys the
+      confidentiality of the second message completely.

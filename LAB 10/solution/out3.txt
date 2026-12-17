@@ -1,0 +1,64 @@
+======================================================================
+TASK 3: RANDOMISED k - SAME PLAINTEXT, DIFFERENT CIPHERTEXTS
+======================================================================
+
+Plaintext      : ATTACK AT DAWN
+Public key h   : 1365380694608693411
+Private key x  : 3827561093827461520 (unchanged for both runs)
+
+Encryption #1
+  Char  c1 = g^k mod p         c2 = m*h^k mod p      
+  'A'   1468528205911733202    9634581422751346733   
+  'T'   6155194895850374070    5107768853293207573   
+  'T'   5277697004826810666    2557753336166112169   
+  'A'   6657436476437690936    3665269132784753930   
+  'C'   4794007821934781574    8692753378614075972   
+  'K'   4027545791129161371    3035175495479374424   
+  ' '   2847633929120722311    4515674909621583445   
+  'A'   4702223906976915778    3332249448037938923   
+  'T'   4927391566520970512    9160062019963410801   
+  ' '   8697710626411686289    9796676419743535444   
+  'D'   199851442939627134     7998205704838172816   
+  'A'   1439899224351814534    838045007294436369    
+  'W'   5298909901241640278    9569457071269191096   
+  'N'   713180025401131147     8216807514640565900   
+
+Encryption #2 (same plaintext, same public key)
+  Char  c1 = g^k mod p         c2 = m*h^k mod p      
+  'A'   8459799729635532569    4206126414174405801   
+  'T'   4563744396681260035    9494835830003999064   
+  'T'   5687771616316538818    7518339281953632394   
+  'A'   3563938461063066472    7664568297967624313   
+  'C'   246478681683987944     7524712021122433529   
+  'K'   4098172760701203965    8970680093021005498   
+  ' '   9379312750398365416    5742021458164344008   
+  'A'   2794437047299939068    7443254245260207023   
+  'T'   4875655167715054476    3406849241210531581   
+  ' '   8371640409364632539    3339835372966346367   
+  'D'   6596053262396986930    8672680747580714514   
+  'A'   6371220844083333411    1173274243998184931   
+  'W'   5351030970213710317    550978240949867594    
+  'N'   7062686411103439354    7673694605008807583   
+
+----------------------------------------------------------------------
+Comparison
+----------------------------------------------------------------------
+  characters compared   : 14
+  identical c1 values   : 0
+  identical c2 values   : 0
+  ciphertexts identical : False
+
+  decryption of #1     : ATTACK AT DAWN
+  decryption of #2     : ATTACK AT DAWN
+
+Why the two ciphertexts differ
+  Every character was encrypted with its own random k. The first
+  component c1 = g^k changes with k, and the shared secret h^k
+  changes with it, so c2 changes too. An attacker who sees both
+  ciphertexts cannot tell they carry the same plaintext, and
+  comparing ciphertexts reveals nothing about the message.
+
+  With a 64-bit safe prime there are about 2^62 valid values of k,
+  so the chance of two encryptions picking the same k is ~2^-62.
+  That is the whole point of the randomisation: reuse of k is what
+  breaks ElGamal, and randomness is what prevents it.

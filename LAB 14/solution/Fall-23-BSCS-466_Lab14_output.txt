@@ -1,0 +1,102 @@
+==============================================================================
+  INFORMATION SECURITY LAB — LAB 14: PUBLIC-KEY CERTIFICATES (PKI)
+  CSR -> CA-issued certificate -> validation -> revocation
+  Author: Fall-23-BSCS-466  |  Muhammad Fezan
+==============================================================================
+
+==============================================================================
+  STEP 1 — the Root CA (self-signed trust anchor)
+==============================================================================
+  CA subject    : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  CA issuer     : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK  (self-signed: True)
+  CA key        : 2048-bit RSA
+  CA validity   : in window, signature VERIFIED
+  wrote         : ca_root_priv.pem, ca_root_cert.pem
+
+==============================================================================
+  STEP 2 — user key pair + Certificate Signing Request (CSR)
+==============================================================================
+  CSR subject   : CN=Muhammad Fezan,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+    country   : PK
+    state     : Punjab
+    locality  : Lahore
+    org       : Lahore Garrison University
+    CN        : Muhammad Fezan
+  CSR public key: 2048-bit RSA
+  CSR signature : VERIFIED  (proof the requester owns the private key)
+  wrote         : user_priv.pem, user.csr
+
+==============================================================================
+  STEP 3 — the CA verifies the CSR and issues the certificate
+==============================================================================
+  subject (from CSR): CN=Muhammad Fezan,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  issuer (the CA)   : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  serial            : 663817213168064633795484441839697752199470177895
+  validity          : in window  (2026-12-08 .. 2027-12-08)
+  CA signature      : VERIFIED
+  wrote             : user_cert.pem
+
+==============================================================================
+  STEP 4 — the task's self-signed certificate (issuer == subject)
+==============================================================================
+  subject       : CN=Muhammad Fezan,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  issuer        : CN=Muhammad Fezan,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK  (self-signed: True)
+  serial        : 51279196129727933465154880408537924046012470553
+  validity      : in window
+  signature     : VERIFIED  (its own key vouches for it)
+  wrote         : self_signed_cert.pem, self_signed_priv.pem
+
+==============================================================================
+  STEP 5 — validate the certificates (signature + validity + trust)
+==============================================================================
+
+  certificate            signature  validity     issuer trusted?  VERDICT
+  ---------------------- ---------- ------------ ---------------- ----------
+  CA-issued user cert    PASS       in window    yes              VALID
+  self-signed cert       PASS       in window    yes              VALID
+  Root CA                PASS       in window    yes              VALID
+
+==============================================================================
+  STEP 6 — Certificate Revocation List (revoke the user cert)
+==============================================================================
+  CRL issuer     : CN=Muhammad Fezan Root CA,O=Lahore Garrison University,L=Lahore,ST=Punjab,C=PK
+  CRL last_update: 2026-12-08T13:50+00:00
+  CRL next_update: 2027-01-07T13:50+00:00
+  CRL signature  : VALID
+  revoked entries: 1
+    serial 663817213168064633795484441839697752199470177895 -> REVOKED (reason: key_compromise)
+    serial 51279196129727933465154880408537924046012470553 -> not revoked
+  wrote          : ca_root_crl.pem
+
+==============================================================================
+  STEP 7 — invalid certificates: expired, untrusted, tampered
+==============================================================================
+  expired cert : signature PASS, validity EXPIRED -> REJECTED
+  rogue cert   : signature FAIL against the trusted CA -> REJECTED (unknown issuer)
+  tampered cert: still parses (serial 663817213168064633795484441839697752199470177895), signature FAIL -> REJECTED
+  revoked cert : in CRL -> REJECTED (reason: key_compromise)
+
+==============================================================================
+  STEP 8 — Result summary
+==============================================================================
+  CSR built and signature-verified : yes
+  CA-issued certificate            : VALID
+  self-signed certificate          : VALID
+  Root CA                          : VALID
+  revoked certificate detected     : yes (serial in CRL)
+  expired / rogue / tampered       : all rejected
+
+  files written to ./artifacts/:
+    ca_root_cert.pem
+    ca_root_crl.pem
+    ca_root_priv.pem
+    cert_expired.pem
+    self_signed_cert.pem
+    self_signed_priv.pem
+    user.csr
+    user_cert.pem
+    user_priv.pem
+
+==============================================================================
+  Lab 14 complete.
+==============================================================================

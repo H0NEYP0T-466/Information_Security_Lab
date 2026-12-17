@@ -1,0 +1,78 @@
+========================================================================
+Q1. HONEST DIFFIE-HELLMAN KEY EXCHANGE (Alice <-> Bob)
+========================================================================
+Public parameters:  p = 1000003,  g = 2
+
+Alice: private a = 782401   (derived from name 'Fezan')
+Bob:   private b = 503504     (derived from name 'FezanBob')
+
+Alice computes A = g^a mod p = 2^782401 mod 1000003 = 965277
+Bob   computes B = g^b mod p = 2^503504 mod 1000003 = 857981
+
+After exchange:
+  Alice computes s = B^a mod p = 857981^782401 mod 1000003 = 291035
+  Bob   computes s = A^b mod p = 965277^503504 mod 1000003 = 291035
+
+[OK] Shared secret established: 291035
+
+========================================================================
+Q2/Q3. MAN-IN-THE-MIDDLE ATTACK — Eve intercepts the channel
+========================================================================
+
+Eve creates two key pairs (one per leg of the conversation):
+  Leg Alice<->Eve : private = 764378, public = 616635
+  Leg Bob<->Eve   : private = 565713, public = 342165
+
+--- Interception ---
+1. Alice sends A = 965277 toward Bob.  Eve INTERCEPTS it.
+   Eve forwards her own public value E1 = 616635 to Alice,
+   pretending it came from Bob.
+2. Bob sends B = 857981 toward Alice. Eve INTERCEPTS it.
+   Eve forwards her own public value E2 = 342165 to Bob,
+   pretending it came from Alice.
+
+--- Resulting shared secrets ---
+  Alice <-> Eve : Alice computes 965277^782401 mod 1000003 = 694619
+                  Eve   computes 965277^764378 mod 1000003 = 694619
+  [MATCH] Alice-Eve shared secret = 694619
+
+  Bob   <-> Eve : Bob   computes 857981^503504 mod 1000003 = 560877
+                  Eve   computes 857981^565713 mod 1000003 = 560877
+  [MATCH] Bob-Eve shared secret = 560877
+
+  Alice's secret (694619) != Bob's secret (560877)
+  -> The two legs now have DIFFERENT keys. Eve holds both.
+
+--- Verification (using student name) ---
+  SHA-256('Fezan')[:8] = 20b11377
+  Alice-Eve key XOR tag = 549161516
+  Bob-Eve   key XOR tag = 549035418
+
+========================================================================
+Q4. HOW EVE INTERCEPTS, READS AND MODIFIES THE COMMUNICATION
+========================================================================
+
+Message Alice wants to send:  ROUTE-A: HOLD TRUCK 14
+Alice encrypts with key 694619:
+  ciphertext (hex) = 613a04e8b834296c94486bf8003ce235a5d7b1748c57
+Eve decrypts with key 694619:
+  plaintext = 'ROUTE-A: HOLD TRUCK 14'
+  -> Eve READS the message. No one knows.
+Eve modifies it to: ROUTE-A: DELIVER TO WAREHOUSE 9
+Eve re-encrypts with the Alice-leg key: 613a04e8b834296c944461f80d4af335d0c0b574ea22fd14cd8db72c02b64b
+Eve forwards to Bob, who decrypts with key 560877...
+Correct MITM — Eve re-encrypts with Bob's key (560877):
+  Bob decrypts -> 'ROUTE-A: DELIVER TO WAREHOUSE 9'
+  -> Bob receives the tampered message and believes it came from Alice.
+
+--- Summary of the MITM ---
+  1. Eve sits between Alice and Bob, controlling the channel.
+  2. She establishes a shared key with Alice (pretending to be Bob).
+  3. She establishes a shared key with Bob (pretending to be Alice).
+  4. Every message Alice sends: Eve decrypts with key1, reads it,
+     re-encrypts with key2, forwards to Bob. Bob never suspects.
+  5. The attack succeeds because Diffie-Hellman provides NO
+     authentication of the public values — only secrecy of the
+     private exponents. Without a PKI / digital signatures, Alice
+     cannot prove A came from Alice, and Bob cannot prove B came
+     from Bob.

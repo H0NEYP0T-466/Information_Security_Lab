@@ -1,0 +1,144 @@
+==========================================================================
+TASK 1. RSA KEY GENERATION, ENCRYPTION & DECRYPTION
+==========================================================================
+
+--- Stage A: Small primes (p = 3, q = 11) — quick testing ---
+  p = 3, q = 11
+  n = p*q = 33
+  phi(n) = (p-1)(q-1) = 20
+  public exponent e = 3   (coprime to phi)
+  private exponent d = e^-1 mod phi = 7
+
+  Public key  (e, n) = (3, 33)
+  Private key (d, n) = (7, 33)
+
+  Plaintext (compact alphabet, all symbols < n = 33): HOLD TRUCK
+  Numeric blocks: [7, 14, 11, 3, 26, 19, 17, 20, 2, 10]
+  Ciphertext (c = m^e mod n): [13, 5, 11, 27, 20, 28, 29, 14, 8, 10]
+  Decrypted blocks: [7, 14, 11, 3, 26, 19, 17, 20, 2, 10]
+  Decrypted text: HOLD TRUCK
+  [OK] Round-trip successful with small primes.
+
+  Why a compact alphabet here?
+    n = 33, so every plaintext block must be < 33.
+    The full dispatch has 25 characters with ord() >= n, e.g.
+      'R' -> ord = 82
+      'O' -> ord = 79
+      'U' -> ord = 85
+      'T' -> ord = 84
+    Those would wrap around modulo n and decrypt to the wrong symbol.
+    Real RSA handles this with block encoding + padding (OAEP) and a
+    modulus far larger than any plaintext block — see Stage B.
+
+--- Stage B: Larger primes (realistic scale) ---
+  p = 61, q = 53
+  n = 3233,  phi = 3120
+  e = 7,  d = 1783
+  Public key  (e, n) = (7, 3233)
+  Private key (d, n) = (1783, 3233)
+
+  Plaintext: ROUTE-A: HOLD TRUCK 14 - Fezan
+  Ciphertext: [30 integers]
+  First 5 cipher ints: [1077, 913, 2509, 1623, 155]
+  Decrypted : ROUTE-A: HOLD TRUCK 14 - Fezan
+  [OK] Round-trip successful with larger primes (n=3233, all ord < n).
+
+==========================================================================
+TASK 2. SECURITY AUDIT — FACTORISING SMALL n (EVE BREAKS THE CHANNEL)
+==========================================================================
+
+  The operations team used p = 3, q = 11 for quick testing.
+  An attacker who sees the PUBLIC key (e=3, n=33)
+  can recover the PRIVATE key in milliseconds.
+
+--- Step 1: Factor n (trial division) ---
+  n = 33 = 3 * 11
+  Recovered p = 3, q = 11
+
+--- Step 2: Recompute phi(n) ---
+  phi(n) = (p-1)(q-1) = 20
+
+--- Step 3: Derive private exponent d ---
+  d = e^-1 mod phi = 3^-1 mod 20 = 7
+  Real private key d = 7
+  [MATCH] Recovered d equals the legitimate private key.
+
+--- Step 4: Decrypt the INTERCEPTED ciphertext ---
+  Attacker intercepts ciphertext: [13, 5, 11, 27, 20, 28, 29, 14, 8, 10]
+  Attacker decrypts with recovered d = 7:
+  Recovered numeric blocks: [7, 14, 11, 3, 26, 19, 17, 20, 2, 10]
+  >>> HOLD TRUCK <<<
+  [BREACH] Eve read the confidential dispatch WITHOUT the private key.
+
+--- Why small primes are insecure ---
+  * RSA security rests entirely on the difficulty of factoring n.
+  * n = 33 has only 6 bits — factorable by trial
+    division in a handful of operations, by hand even.
+  * Real RSA uses 2048-bit (or larger) n, i.e. two ~1024-bit primes.
+    The number of candidates to trial-divide is astronomically large;
+    no known classical algorithm can factor such n in feasible time.
+  * Small n also breaks the encoding: any character with ord(c) >= n
+    decrypts incorrectly (modulo wrap-around). With n = 33, most
+    printable ASCII fails.
+  * A regional logistics firm using p=3, q=11 would have every dispatch
+    readable by any eavesdropper on the untrusted network.
+
+==========================================================================
+TASK 3. WHY ENCRYPTION ALONE IS NOT ENOUGH — THE ROLE OF PKI
+==========================================================================
+
+[3.1] The problem encryption does NOT solve
+  RSA guarantees CONFIDENTIALITY: only the holder of d can read a
+  message encrypted with the matching (e, n). It says NOTHING about
+  WHOSE public key you are using.
+
+  Attack (active MITM on key distribution):
+    1. HQ publishes its public key (e_HQ, n_HQ).
+    2. Eve, on the untrusted network, replaces it with (e_E, n_E),
+       a key pair SHE controls.
+    3. The branch encrypts the dispatch with Eve's public key,
+       believing it is HQ's.
+    4. Eve decrypts, reads 'ROUTE-A: HOLD TRUCK 14', re-encrypts
+       with HQ's real public key, and forwards it.
+    5. HQ decrypts successfully. Nobody notices. Eve read everything.
+
+  This is exactly the key-distribution failure seen in Lab 8, but now
+  against public-key crypto. Encryption without authentication is
+  vulnerable to public-key substitution.
+
+[3.2] How PKI solves it
+  A Public Key Infrastructure binds an identity to a public key via a
+  digital certificate issued by a trusted Certificate Authority (CA).
+
+  Chain of trust in this logistics scenario:
+    * HQ generates its key pair and applies to a CA (e.g. a corporate
+      or industry CA) for a certificate.
+    * The CA verifies HQ's identity, then issues a certificate:
+        Cert_HQ = { HQ identity | (e_HQ, n_HQ) | expiry }_signed_with_CA_private_key
+    * The branch receives Cert_HQ and:
+        a) Verifies the CA's signature using the CA's public key, which
+           it already trusts (pre-installed root store).
+        b) Checks the certificate has not expired or been revoked
+           (checking the CRL / OCSP).
+        c) Only then uses (e_HQ, n_HQ) from the certificate.
+
+  Because Eve cannot forge the CA's signature, she cannot substitute
+  her own key. Even if she sits on the network, she cannot produce a
+  valid certificate for 'Headquarters' — she can only forward the real
+  one, which binds the key to HQ, not to her.
+
+[3.3] What PKI provides (that raw RSA does not)
+  1. AUTHENTICATION   — the public key genuinely belongs to HQ.
+  2. INTEGRITY        — the certificate cannot be tampered with.
+  3. NON-REPUDIATION  — HQ cannot deny it issued the key; a message
+     signed with HQ's private key is attributable to HQ.
+  4. REVOCATION       — a compromised key is published to a CRL so
+     branches stop accepting it.
+
+  Bottom line: encryption protects the message in transit, but PKI
+  protects the key itself. In an untrusted network you need both —
+  otherwise you are just encrypting for whoever controls the channel.
+
+==========================================================================
+END OF ASSIGNMENT 2 (RSA)
+==========================================================================

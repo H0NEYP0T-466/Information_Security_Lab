@@ -5,14 +5,14 @@
 *.ppsx
 *.pps
 
-# Ignore all PDF manuals and documents
-*.pdf
-*.docx
-*.doc
-
 # Python cache / artifacts
 __pycache__/
 *.py[cod]
 .env
 .venv/
 venv/
+
+# Build intermediates (render captures & vendored libs; final shots live in each lab)
+_build/shots/
+_build/term/
+LAB 10/_pdf_build/
