@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Report
+    url: https://github.com/H0NEYP0T-466/Information_Security_Lab/blob/master/SECURITY.md
+    about: Found an actual vulnerability? Do NOT open a public issue — follow the security policy.
+  - name: Questions & Study Help
+    url: https://github.com/H0NEYP0T-466/Information_Security_Lab/issues/new?template=feature_request.yml
+    about: Stuck on a crypto concept from a lab? Open a discussion-style issue and label it "question" after submitting.

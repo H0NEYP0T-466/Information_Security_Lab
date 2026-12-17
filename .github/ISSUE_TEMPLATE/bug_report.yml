@@ -1,0 +1,95 @@
+name: "Bug report"
+description: "Report a reproducible problem"
+labels: ["bug"]
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in the details below — the more precise the reproduction, the faster the fix.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear, one-paragraph description of the problem.
+      placeholder: "LAB 10's ElGamal k-reuse demo crashes when..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands or clicks, in order — not descriptions.
+      placeholder: |
+        1. cd "LAB 10"
+        2. python solution/task2_k_reuse_attack.py
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What happened instead? Include the relevant error/output slice.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and anything else relevant.
+      placeholder: |
+        - OS: Arch Linux
+        - Python: 3.12.3
+        - cryptography: 44.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Output Transcript
+      description: Paste the relevant console output here.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional — drag & drop images here if they help.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - "Low — cosmetic or typo"
+        - "Medium — wrong output, workaround exists"
+        - "High — lab cannot be completed"
+        - "Critical — data loss / destructive behavior"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Anything else — related labs, suspected cause, ideas for the fix.
+    validations:
+      required: false

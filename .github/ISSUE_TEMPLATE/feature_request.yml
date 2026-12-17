@@ -1,0 +1,58 @@
+name: "Feature request"
+description: "Propose an enhancement"
+labels: ["enhancement"]
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to improve the lab collection? Frame it as a problem first — the best feature requests describe the gap, not just the solution.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What is missing or awkward today? Which lab/topic does this affect?
+      placeholder: "The lab index table doesn't show which labs need extra pip installs..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: What would you like to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Other ways this could be solved, and why you prefer yours.
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is in scope, and what is explicitly out of scope?
+    validations:
+      required: false
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks / Trade-offs
+      description: What could break or get worse? (e.g. manual regeneration, transcript churn)
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Links, references, screenshots, related issues.
+    validations:
+      required: false
